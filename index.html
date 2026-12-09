@@ -70,6 +70,20 @@
 (() => {
   const W = 402, H = 874, GROUND = 584, SX = 201;
   const GRAV = 0.8, JUMP_V = 17;
+  const SCORE_ENDPOINT = 'https://script.google.com/macros/s/AKfycby2jiDPwA_oLZYZtVMBl4V35ju5iMHmfi-uSAwYFPD7HPeb9ApNEFnZ9LOY4DN2c7RW/exec';
+
+  function sendScoreToSheet(finalScore, nickname = '익명') {
+    if (!SCORE_ENDPOINT) return;
+    fetch(SCORE_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        nickname: nickname,
+        score: finalScore
+      })
+    }).catch(() => {});
+  }
 
   // 스프라이트 (디자인에서 받은 이미지)
   const IMG = {};
@@ -120,6 +134,7 @@
     sfx('crash'); bgmStop();
     deadAt = performance.now();
     document.getElementById('over-age').textContent = '피한 나이 총 ' + score + '살';
+    sendScoreToSheet(score);
     if (typeof gtag === 'function') {
       gtag('event', 'game_over', { score: score });
     }
